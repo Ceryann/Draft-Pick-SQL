@@ -16,6 +16,7 @@
 
 const crypto = require('crypto');
 const draft = require('./draftService');
+const mplS18 = require('./mplS18Starter');
 const sql = require('./sql');
 
 const { AppError } = draft;
@@ -234,13 +235,7 @@ async function daftarPengguna() {
   return semua.map(publik).sort((a, b) => a.username.localeCompare(b.username));
 }
 
-// Pendaftaran mandiri: selalu membuat akun dengan peran "analis" setelah setup admin selesai.
-async function daftarAkun(body) {
-  if ((await jumlahPengguna()) === 0) throw new AppError(409, 'Belum ada admin. Lakukan setup admin lebih dulu.');
-  return buatPengguna({ username: body.username, nama: body.nama, sandi: body.sandi, peran: 'analis' });
-}
-
-async function buatPengguna(body) {
+async function simpanPengguna(body, { isiDataAwal = false } = {}) {
   const username = usernameValid(body.username);
   const isiAkun = {
     username, nama: namaValid(body.nama, username),
@@ -250,13 +245,25 @@ async function buatPengguna(body) {
     return publik(await draft.denganId('pengguna', 'U', 3, async (id, t) => {
       const doc = Object.assign({ _id: id }, isiAkun);
       await sisip(t, 'pengguna', doc);
+      if (isiDataAwal) await mplS18.isiDataAwal(t, doc._id);
       return doc;
     }));
   } catch (e) {
-    if (e && e.code === 'ER_DUP_ENTRY' && indexBentrok(e) !== 'PRIMARY') throw new AppError(409, 'Username "' + username + '" sudah dipakai.');
+    if (e && e.code === 'ER_DUP_ENTRY' && indexBentrok(e) === 'uq_pengguna_username') {
+      throw new AppError(409, 'Username "' + username + '" sudah dipakai.');
+    }
     throw e;
   }
 }
+
+// Pendaftaran mandiri: selalu membuat akun dengan peran "analis" setelah setup admin selesai,
+// dan otomatis membekali akun baru dengan tim, roster, turnamen, dan data Playoff MPL ID S18.
+async function daftarAkun(body) {
+  if ((await jumlahPengguna()) === 0) throw new AppError(409, 'Belum ada admin. Lakukan setup admin lebih dulu.');
+  return simpanPengguna({ username: body.username, nama: body.nama, sandi: body.sandi, peran: 'analis' }, { isiDataAwal: true });
+}
+
+const buatPengguna = (body) => simpanPengguna(body);
 
 // Mengubah nama, peran, status aktif, atau mereset sandi. Perubahan peran, status, dan sandi mencabut sesi pengguna itu.
 async function ubahPengguna(pelaku, id, body) {

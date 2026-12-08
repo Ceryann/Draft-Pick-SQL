@@ -112,14 +112,15 @@ function pasang(app, { db, h, angka, akses }) {
   }));
 
   // Konversi UTC -> Asia/Jakarta (UTC+7; offset numerik agar tidak bergantung tabel zona waktu OS)
+  // Subquery memakai alias `bulan` agar GROUP BY tidak bentrok dengan kolom `_id` milik tabel `match`.
   app.get('/api/stats/bulanan', h(async (req, res) => {
     const milik = akses.filterPemilik(req.pelaku);
     const where = milik.id_pemilik ? ' WHERE id_pemilik = ?' : '';
     const params = milik.id_pemilik ? [milik.id_pemilik] : [];
     const rows = await db.q(
-      "SELECT DATE_FORMAT(CONVERT_TZ(tanggal_match, '+00:00', '+07:00'), '%Y-%m') AS _id, "
-      + 'COUNT(*) AS jumlah FROM `match`' + where
-      + ' GROUP BY _id ORDER BY _id ASC',
+      'SELECT bulan AS _id, COUNT(*) AS jumlah FROM ('
+      + "SELECT DATE_FORMAT(CONVERT_TZ(tanggal_match, '+00:00', '+07:00'), '%Y-%m') AS bulan FROM `match`" + where
+      + ') t GROUP BY bulan ORDER BY bulan ASC',
       params,
     );
     res.json(rows.map((x) => ({ _id: x._id, jumlah: num(x.jumlah) })));
