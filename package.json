@@ -5,6 +5,8 @@
   "main": "server/server.js",
   "scripts": {
     "seed": "node scripts/seed.js",
+    "bersihkan": "node scripts/jalankan_sql.js db/bersihkan_log.sql",
+    "queries": "node scripts/jalankan_sql.js db/queries.sql",
     "start": "node server/server.js",
     "test": "node --test"
   },

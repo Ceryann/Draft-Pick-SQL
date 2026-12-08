@@ -40,12 +40,11 @@ const MASTER = {
   hero: { prefix: 'H', lebar: 3, field: ['nama_hero', 'harga_bp', 'aktif'], anak: [['draft_action', 'id_hero'], ['player_hero_stat', 'id_hero']] },
   role: { prefix: 'R', lebar: 2, field: ['nama_role'], anak: [['hero_role', 'id_role']] },
   server: { prefix: 'S', lebar: 2, field: ['nama_server'], anak: [['player', 'id_server']] },
-  hero_skin: { prefix: 'SK', lebar: 4, field: ['id_hero', 'nama_skin', 'tier', 'harga_diamond'], anak: [['punya_skin', 'id_skin'], ['draft_action', 'id_skin']] },
   spell: { prefix: 'SP', lebar: 2, field: ['nama_spell', 'cooldown_detik', 'level_unlock', 'deskripsi'], anak: [['draft_action', 'id_spell']] },
   emblem: { prefix: 'E', lebar: 2, field: ['nama_emblem'], anak: [['draft_action', 'id_emblem']] },
   draft_format: { prefix: 'F', lebar: 2, field: ['aktif'], anak: [['match', 'id_format']] },
 };
-const ANGKA = ['harga_bp', 'harga_diamond', 'cooldown_detik', 'level_unlock'];
+const ANGKA = ['harga_bp', 'cooldown_detik', 'level_unlock'];
 
 function ambilField(cfg, body) {
   const out = {};
@@ -204,11 +203,6 @@ function buatApp(db = sql, { secure = SECURE, trustProxy = process.env.TRUST_PRO
   }));
 
   // ---------------- Admin: CRUD data master ----------------
-  app.get('/api/master/hero_skin', h(async (req, res) => {
-    const idHero = req.query.id_hero ? String(req.query.id_hero) : null;
-    const skin = await db.q('SELECT s.*, h.nama_hero FROM hero_skin s LEFT JOIN hero h ON h._id = s.id_hero' + (idHero ? ' WHERE s.id_hero = ?' : ''), idHero ? [idHero] : []);
-    res.json(skin.sort((a, b) => banding(a.nama_hero, b.nama_hero) || banding(a.nama_skin, b.nama_skin)));
-  }));
 
   // hasOwn: nama tabel dari URL hanya diterima bila terdaftar di MASTER
   const konfigurasi = (tabel) => {
@@ -258,12 +252,8 @@ function buatApp(db = sql, { secure = SECURE, trustProxy = process.env.TRUST_PRO
         throw new AppError(409, 'Tidak bisa dihapus: masih dipakai di koleksi ' + anak + '.');
       }
     }
-    if (tabel === 'hero' && await ada(db, 'SELECT 1 AS x FROM punya_skin p JOIN hero_skin s ON s._id = p.id_skin WHERE s.id_hero = ? LIMIT 1', [id])) {
-      return nonaktifkanHero('Skin hero ini dimiliki pemain, jadi hero dinonaktifkan (tidak dihapus).');
-    }
     await db.tx(async (t) => {
       if (tabel === 'hero') {
-        await t.exec('DELETE FROM hero_skin WHERE id_hero = ?', [id]);
         await t.exec('DELETE FROM hero_role WHERE id_hero = ?', [id]);
       }
       if (TABEL_ANAK[tabel]) await t.exec('DELETE FROM ' + nama(TABEL_ANAK[tabel][0]) + ' WHERE ' + nama(TABEL_ANAK[tabel][1]) + ' = ?', [id]);
@@ -344,26 +334,13 @@ function buatApp(db = sql, { secure = SECURE, trustProxy = process.env.TRUST_PRO
   app.get('/api/players/:id', cekPemain, h(async (req, res) => {
     const p = await satu(db, PILIH_PEMAIN + ' WHERE p._id = ?', [req.params.id]);
     if (!p) throw new AppError(404, 'Pemain tidak ditemukan.');
-    const skin = await db.q('SELECT k._id AS id_skin, k.nama_skin, k.tier, h.nama_hero AS hero FROM punya_skin ps JOIN hero_skin k ON k._id = ps.id_skin LEFT JOIN hero h ON h._id = k.id_hero WHERE ps.id_player = ?', [p._id]);
     const stat = await db.q('SELECT st.*, h.nama_hero AS hero FROM player_hero_stat st LEFT JOIN hero h ON h._id = st.id_hero WHERE st.id_player = ? ORDER BY st.mmr_hero DESC', [p._id]);
     res.json({
       player: p,
-      skin: skin.sort((a, b) => banding(a.hero, b.hero)),
       // total 0 bisa terjadi setelah riwayat match dihapus: win_rate tidak dikirim
       stat: stat.map((x) => (x.total_match_hero > 0 ? Object.assign({}, x, { win_rate: Math.round((x.total_menang / x.total_match_hero) * 1000) / 10 }) : x)),
     });
   }));
-
-  // F13: skin yang dimiliki pemain untuk satu hero
-  app.get('/api/players/:id/skins', cekPemain, h(async (req, res) => {
-    const idHero = req.query.id_hero ? String(req.query.id_hero) : null;
-    res.json(await db.q('SELECT k._id, k.nama_skin, k.tier FROM punya_skin ps JOIN hero_skin k ON k._id = ps.id_skin WHERE ps.id_player = ?' + (idHero ? ' AND k.id_hero = ?' : ''),
-      idHero ? [req.params.id, idHero] : [req.params.id]));
-  }));
-
-  // Beri dan cabut skin milik pemain (punya_skin)
-  app.post('/api/players/:id/skins', cekPemain, h(async (req, res) => res.status(201).json(await timSvc.tambahSkinPemain(req.params.id, req.body.id_skin))));
-  app.delete('/api/players/:id/skins/:idSkin', cekPemain, h(async (req, res) => res.json(await timSvc.cabutSkinPemain(req.params.id, req.params.idSkin))));
 
   // ---------------- Match dan draft ----------------
   // analis: pemilik = dirinya; admin: pemilik mengikuti tim yang dipilih (lihat buatMatch)
@@ -477,8 +454,8 @@ function buatApp(db = sql, { secure = SECURE, trustProxy = process.env.TRUST_PRO
 }
 
 const TABEL_WAJIB = [
-  'server', 'role', 'hero', 'hero_role', 'hero_skin', 'spell', 'emblem', 'emblem_atribut', 'draft_format', 'draft_format_langkah',
-  'turnamen', 'tim_master', 'player', 'player_hero_stat', 'punya_skin', 'match', 'team', 'draft_action', 'pengguna', 'sesi', 'v_draft_board',
+  'server', 'role', 'hero', 'hero_role', 'spell', 'emblem', 'emblem_atribut', 'draft_format', 'draft_format_langkah',
+  'turnamen', 'tim_master', 'player', 'player_hero_stat', 'match', 'team', 'draft_action', 'pengguna', 'sesi', 'v_draft_board',
 ];
 
 async function main() {

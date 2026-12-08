@@ -12,9 +12,8 @@
  *   match      : pemenang bisa diisi atau diubah setelah match ditutup, "Game berikutnya", ekspor CSV, cetak.
  *   setup      : mengingat pilihan terakhir, tombol tukar sisi.
  *   riwayat    : filter turnamen dan tim, ukuran halaman.
- *   pemain     : analis bisa membuat skin baru.
  *   analisis   : ekspor CSV dan cetak.
- * Fungsi lama di app.js (draft, lengkapi, ringkasan, riwayat, profilPemain) tidak dipakai lagi dan boleh dihapus.
+ * Fungsi lama di app.js (draft, lengkapi, ringkasan, riwayat) tidak dipakai lagi dan boleh dihapus.
  * Semua nama di sini berada di dalam IIFE supaya tidak bentrok dengan deklarasi di app.js.
  */
 (function () {
@@ -88,7 +87,7 @@
   const rapat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
   // ---------------------------------------------------------------------
-  // Isian detail pick (pemain, lane, skin, spell, emblem)
+  // Isian detail pick (pemain, lane, spell, emblem)
   // Beda dari versi app.js: pemain membawa lane utamanya (data-lane); memilih pemain mengisi lane bila masih kosong.
   // ---------------------------------------------------------------------
   function formDetailUx(idp, o) {
@@ -107,38 +106,25 @@
         <select id="${idp}-pemain" class="form-select form-select-sm"><option value="">- belum diisi -</option>${pemain}</select></div>
       <div class="col-6"><label class="form-label small mb-1" for="${idp}-lane">Lane</label>
         <select id="${idp}-lane" class="form-select form-select-sm"><option value="">- belum diisi -</option>${lane}</select></div>
-      <div class="col-12"><label class="form-label small mb-1" for="${idp}-skin">Skin (milik pemain)</label>
-        <select id="${idp}-skin" class="form-select form-select-sm"><option value="">Tanpa skin</option></select></div>
       <div class="col-6"><label class="form-label small mb-1" for="${idp}-spell">Battle spell</label>
         <select id="${idp}-spell" class="form-select form-select-sm"><option value="">- opsional -</option>${spell}</select></div>
       <div class="col-6"><label class="form-label small mb-1" for="${idp}-emblem">Emblem</label>
         <select id="${idp}-emblem" class="form-select form-select-sm"><option value="">- opsional -</option>${emblem}</select></div>
     </div>`;
   }
-  // Mengembalikan { segarkan, siap }: siap = janji yang selesai setelah daftar skin awal terisi.
-  function pasangDetailUx(idp, ambilHero, spells, skinAwal) {
+  function pasangDetailUx(idp, spells) {
     const sel = (k) => $('#' + idp + '-' + k);
-    const segarkan = async (pilih) => {
-      const skin = sel('skin'), p = sel('pemain').value, h = ambilHero();
-      skin.innerHTML = '<option value="">Tanpa skin</option>';
-      if (!p || !h) return;
-      (await api('/api/players/' + p + '/skins?id_hero=' + h)).forEach((s) => skin.insertAdjacentHTML('beforeend', '<option value="' + esc(s._id) + '">' + esc(s.nama_skin) + ' (' + esc(s.tier) + ')</option>'));
-      if (pilih) skin.value = pilih;
-    };
     sel('pemain').addEventListener('change', () => {
       const o = sel('pemain').selectedOptions[0], lane = o && o.dataset.lane, ls = sel('lane');
       if (lane && !ls.value) {
         const opt = [...ls.options].find((x) => x.value === lane && !x.disabled);
         if (opt) { ls.value = lane; ls.dispatchEvent(new Event('change', { bubbles: true })); }
       }
-      segarkan().catch((e) => toast(e.message));
     });
     sel('lane').addEventListener('change', (e) => {
       const r = spells.find((s) => s.nama_spell === 'Retribution'), sp = sel('spell');
       if (e.target.value === 'Jungle' && r && !sp.value) sp.value = r._id;
     });
-    const siap = segarkan(skinAwal).catch((e) => toast(e.message));
-    return { segarkan, siap };
   }
 
   // ---------------------------------------------------------------------
@@ -249,7 +235,7 @@
       $('#timeout').addEventListener('click', () => konfirmasi(true));
       $('#undo').addEventListener('click', undo);
       pasangUbah();
-      app._segarkanSkin = pick ? pasangDetailUx('d', () => dipilih, spells).segarkan : null;
+      if (pick) pasangDetailUx('d', spells);
       $('#jeda').addEventListener('click', () => {
         jeda = !jeda;
         $('#jeda').textContent = jeda ? 'Lanjut' : 'Jeda';
@@ -269,7 +255,7 @@
         return `
         <div class="hero-card${pakai ? ' terpakai' : ''}${pilih ? ' dipilih' : ''}" data-id="${esc(h._id)}" role="button" ${pakai ? 'aria-disabled="true"' : 'tabindex="0"'} aria-pressed="${pilih}"
           aria-label="${esc(h.nama_hero)}${pakai ? ', sudah dipakai di match ini' : ''}" title="${pakai ? 'Sudah dipakai di match ini' : ''}">
-          <div class="avatar" style="background:${warnaHero(h.nama_hero)}" aria-hidden="true"><img src="/img/hero/${esc(h._id)}.webp" alt="" loading="lazy" onerror="this.remove()">${esc(h.nama_hero[0])}</div>
+          <div class="avatar" style="background:${warnaHero(h.nama_hero)}" aria-hidden="true"><img src="img/hero/${esc(h.nama_hero.toLowerCase().replace(/[^a-z0-9]/g, ''))}.png" alt="" loading="lazy" onerror="this.remove()">${esc(h.nama_hero[0])}</div>
           <div class="nama">${esc(h.nama_hero)}</div><div class="role">${esc((h.roles[0] || {}).nama_role || '')}</div></div>`;
       }).join('') : '<div class="text-secondary p-3">Hero tidak ditemukan.</div>';
       const pilihKartu = (k) => {
@@ -278,7 +264,6 @@
         const hero = heroes.find((h) => h._id === dipilih);
         $('#pilihan').textContent = hero.nama_hero;
         $('#pilihan-bar').textContent = hero.nama_hero;
-        if (app._segarkanSkin) app._segarkanSkin();
         const selEmblem = $('#d-emblem');
         if (selEmblem && !selEmblem.value) {
           const e = emblems.find((x) => x.nama_emblem === (hero.roles[0] || {}).nama_role);
@@ -345,11 +330,7 @@
           render();
         },
       });
-      if (pick) {
-        const idHeroModal = () => { const h = cariHero(heroes, $('#m-hero').value); return h ? h._id : null; };
-        const { segarkan } = pasangDetailUx('m', idHeroModal, spells, a.id_skin);
-        $('#m-hero').addEventListener('change', () => segarkan().catch((e) => toast(e.message)));
-      }
+      if (pick) pasangDetailUx('m', spells);
     }
 
     // Timer: waktu hanya bertambah saat tab terlihat, timer tidak dijeda-paksa; modal terbuka dan Jeda menghentikannya.
@@ -480,15 +461,8 @@
     }
 
     function pasangKartu(n) {
-      const idp = 'l' + n, kartu = $('[data-turn="' + n + '"]'), a = st.aksi.find((x) => x.turn_number === n);
-      const heroId = () => {
-        const inp = $('#' + idp + '-hero');
-        if (inp) { const h = cariHero(heroes, inp.value); return h ? h._id : null; }
-        const x = st.aksi.find((y) => y.turn_number === n); return x && x.id_hero;
-      };
-      const { segarkan, siap } = pasangDetailUx(idp, heroId, spells, a.id_skin);
-      const inp = $('#' + idp + '-hero');
-      if (inp) inp.addEventListener('change', () => segarkan().catch((e) => toast(e.message)));
+      const kartu = $('[data-turn="' + n + '"]');
+      pasangDetailUx('l' + n, spells);
       const sentuh = () => { sinkronOpsi(); tandai(n); };
       kartu.addEventListener('input', sentuh);
       kartu.addEventListener('change', sentuh);
@@ -496,12 +470,12 @@
         const b = ev.currentTarget; b.disabled = true;
         try { await simpanSatu(n, false); } catch (e) { toast(e.message); b.disabled = false; }
       });
-      siap.then(() => { tersimpan[n] = snapshot(n); tandai(n); sinkronOpsi(); });
+      tersimpan[n] = snapshot(n); tandai(n); sinkronOpsi();
     }
     function gambarKartu(n) {
       const lama = $('[data-kolom="' + n + '"]'), a = st.aksi.find((x) => x.turn_number === n);
       if (!lama || !a) return;
-      delete tersimpan[n]; // belum dianggap berubah sampai daftar skin selesai dimuat
+      delete tersimpan[n];
       lama.outerHTML = kartuHtml(a);
       pasangKartu(n); segarkanDaftarHero(); ringkas();
     }
@@ -637,9 +611,9 @@
 
     $('#ux-cetak').addEventListener('click', () => window.print());
     $('#ux-csv').addEventListener('click', () => {
-      const kepala = ['Match', 'Nama Match', 'Tim Blue', 'Tim Red', 'Turnamen', 'Tahap', 'Game ke', 'Status', 'Pemenang', 'Langkah', 'Sisi', 'Tim', 'Aksi', 'Status langkah', 'Hero', 'Pemain', 'Lane', 'Skin', 'Spell', 'Emblem', 'Durasi (dtk)'];
+      const kepala = ['Match', 'Nama Match', 'Tim Blue', 'Tim Red', 'Turnamen', 'Tahap', 'Game ke', 'Status', 'Pemenang', 'Langkah', 'Sisi', 'Tim', 'Aksi', 'Status langkah', 'Hero', 'Pemain', 'Lane', 'Spell', 'Emblem', 'Durasi (dtk)'];
       const dasar = [m._id, m.nama_match || '', nama('BLUE'), nama('RED'), (m.turnamen || {}).nama_turnamen || '', m.tahap || '', m.game_ke || '', m.status, m.pemenang ? nama(m.pemenang) : ''];
-      unduhCsv('match-' + m._id + '.csv', [kepala].concat(board.map((a) => dasar.concat([a.turn_number, a.sisi, a.tim, a.tipe_aksi, a.status, a.hero || '', a.pemain || '', a.lane || '', a.skin || '', a.spell || '', a.emblem || '', a.durasi_detik == null ? '' : a.durasi_detik]))));
+      unduhCsv('match-' + m._id + '.csv', [kepala].concat(board.map((a) => dasar.concat([a.turn_number, a.sisi, a.tim, a.tipe_aksi, a.status, a.hero || '', a.pemain || '', a.lane || '', a.spell || '', a.emblem || '', a.durasi_detik == null ? '' : a.durasi_detik]))));
     });
     if (m.status !== 'Selesai') return;
 
@@ -778,62 +752,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // 7. PROFIL PEMAIN: analis bisa membuat skin baru
-  // ---------------------------------------------------------------------
-  async function profilPemainUx(id) {
-    const [{ player: p, skin, stat }, semuaSkin, heroes] = await Promise.all([api('/api/players/' + id), api('/api/master/hero_skin'), api('/api/heroes')]);
-    const TIER = ['Basic', 'Elite', 'Epic', 'Special', 'Legend', 'Collector'];
-    const dimiliki = new Set(skin.map((s) => s.id_skin));
-    const perHero = new Map();
-    semuaSkin.filter((s) => !dimiliki.has(s._id)).forEach((s) => perHero.set(s.nama_hero, (perHero.get(s.nama_hero) || []).concat(s)));
-    const opsiSkin = [...perHero].map(([h, daftar]) => `<optgroup label="${esc(h)}">${daftar.map((s) => `<option value="${esc(s._id)}">${esc(s.nama_skin)} (${esc(s.tier)})</option>`).join('')}</optgroup>`).join('');
-    const formPilih = !semuaSkin.length ? '<div class="small text-secondary mt-2">Belum ada skin di data master. Buat skin baru di bawah.</div>'
-      : opsiSkin ? `<div class="input-group input-group-sm mt-3"><select class="form-select" id="skin-baru" aria-label="Skin yang akan ditambahkan"><option value="">- tambah skin -</option>${opsiSkin}</select><button class="btn btn-outline-info" id="skin-tambah" type="button">Tambah</button></div>`
-        : '<div class="small text-secondary mt-2">Semua skin di data master sudah dimiliki.</div>';
-    const formBuat = `<details class="mt-3"><summary class="small">Skin belum ada di daftar? Buat skin baru</summary>
-      <form id="form-skin-baru" class="row g-2 mt-1">
-        <div class="col-12"><select class="form-select form-select-sm" name="id_hero" required aria-label="Hero"><option value="">- hero -</option>${heroes.map((h) => `<option value="${esc(h._id)}">${esc(h.nama_hero)}</option>`).join('')}</select></div>
-        <div class="col-12"><input class="form-control form-control-sm" name="nama_skin" required maxlength="60" placeholder="Nama skin" aria-label="Nama skin"></div>
-        <div class="col-6"><select class="form-select form-select-sm" name="tier" aria-label="Tier">${TIER.map((t) => `<option${t === 'Epic' ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="col-6"><input class="form-control form-control-sm" name="harga_diamond" type="number" min="0" placeholder="Diamond (opsional)" aria-label="Harga diamond"></div>
-        <div class="col-12"><button class="btn btn-sm btn-outline-info">Buat dan berikan ke ${esc(p.nickname)}</button>
-          <div class="form-text">Skin yang dibuat masuk ke data master dan bisa dipakai pemain lain juga.</div></div>
-      </form></details>`;
-    app.innerHTML = `
-      <a href="#/pemain" class="small">‹ Pemain</a> · <a href="#/analisis/pemain/${esc(p._id)}" class="small">Analisis pemain</a>
-      <h2 class="h4 mt-2">${esc(p.nickname)}</h2>
-      <p class="text-secondary">${[p.nama_tim, p.nama_server, p.rank, p.lane_utama && 'lane utama ' + p.lane_utama].filter(Boolean).map(esc).join(' · ') || 'Belum ada keterangan.'}</p>
-      <div class="row g-3"><div class="col-lg-7"><div class="card"><div class="card-body"><h6>Statistik per hero</h6>
-        <div class="table-responsive"><table class="table table-sm tabel-rapat mb-0"><thead><tr><th>Hero</th><th>Match</th><th>Menang</th><th>Win rate</th><th>MMR</th></tr></thead><tbody>
-        ${stat.map((s) => `<tr><td>${esc(s.hero)}</td><td>${s.total_match_hero}</td><td>${s.total_menang}</td><td>${s.win_rate}%</td><td>${s.mmr_hero}</td></tr>`).join('') || '<tr><td colspan="5" class="text-secondary">Belum ada data.</td></tr>'}</tbody></table></div></div></div></div>
-      <div class="col-lg-5"><div class="card"><div class="card-body"><h6>Skin yang dimiliki (${skin.length})</h6>
-        ${skin.map((s) => `<div class="d-flex justify-content-between align-items-center small border-bottom py-1"><span>${esc(s.nama_skin)}</span><span class="text-secondary">${esc(s.hero)} · ${esc(s.tier)}
-          <button class="btn btn-sm btn-outline-danger py-0 ms-2" data-lepas="${esc(s.id_skin)}" aria-label="Lepas skin ${esc(s.nama_skin)}" type="button">Lepas</button></span></div>`).join('') || '<div class="text-secondary small">Belum punya skin.</div>'}
-        ${formPilih}${formBuat}</div></div></div></div>`;
-    const ubahSkin = async (aksi) => { try { await aksi(); await navigasi(); } catch (e) { toast(e.message); } };
-    const tambah = $('#skin-tambah');
-    if (tambah) tambah.addEventListener('click', () => {
-      const v = $('#skin-baru').value;
-      if (!v) return toast('Pilih skin dulu.', 'warning');
-      tambah.disabled = true;
-      ubahSkin(() => api('/api/players/' + id + '/skins', { method: 'POST', body: { id_skin: v } })).then(() => { tambah.disabled = false; });
-    });
-    $$('[data-lepas]').forEach((b) => b.addEventListener('click', () => {
-      if (confirm('Lepas skin ini dari ' + p.nickname + '? Draft lama yang sudah memakainya tidak berubah.')) ubahSkin(() => api('/api/players/' + id + '/skins/' + encodeURIComponent(b.dataset.lepas), { method: 'DELETE' }));
-    }));
-    $('#form-skin-baru').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const f = ev.target, b = $('button', f); b.disabled = true;
-      try {
-        const s = await api('/api/skins', { method: 'POST', body: { id_hero: f.id_hero.value, nama_skin: f.nama_skin.value, tier: f.tier.value, harga_diamond: f.harga_diamond.value || undefined } });
-        await api('/api/players/' + id + '/skins', { method: 'POST', body: { id_skin: s._id } });
-        toast('Skin dibuat dan diberikan ke ' + p.nickname + '.', 'success'); await navigasi();
-      } catch (e) { b.disabled = false; toast(e.message); }
-    });
-  }
-
-  // ---------------------------------------------------------------------
-  // 8. ANALISIS: ekspor CSV dan cetak
+  // 7. ANALISIS: ekspor CSV dan cetak
   // ---------------------------------------------------------------------
   const analisisAsli = halamanAnalisis;
   function dataAnalisis() {
@@ -885,6 +804,5 @@
   ganti('#/ringkasan/M001', ringkasanUx);
   ganti('#/riwayat', riwayatUx);
   ganti('#/match/M001', detailUx);
-  ganti('#/pemain/P0001', profilPemainUx);
   ganti('#/analisis', analisisUx);
 })();

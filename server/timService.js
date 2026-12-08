@@ -120,7 +120,7 @@ async function cekKembar(tabel, field, nilai, pesan, { kecuali, filter } = {}) {
 }
 
 async function pemainDipakai(ids, r = db) {
-  for (const tabel of ['draft_action', 'player_hero_stat', 'punya_skin']) {
+  for (const tabel of ['draft_action', 'player_hero_stat']) {
     if (await ada(r, 'SELECT 1 AS x FROM ' + id_(tabel) + ' WHERE id_player IN (?) LIMIT 1', [ids])) return true;
   }
   return false;
@@ -296,28 +296,6 @@ async function hapusPemain(id) {
 }
 
 // ---------------------------------------------------------------------
-// Skin milik pemain (punya_skin). Pick hanya boleh memakai skin yang dimiliki pemainnya (F13, dicek
-// di draftService); fungsi ini satu-satunya jalan mengisi dan mengurangi kepemilikan itu.
-// Pasangan pemain-skin dijaga unik oleh uq_punya_skin; pemeriksaan di sini untuk pesan yang ramah.
-// ---------------------------------------------------------------------
-async function tambahSkinPemain(idPemain, idSkin) {
-  if (!idSkin) throw new AppError(400, 'Pilih skin yang akan ditambahkan.');
-  const [pemain, skin] = await Promise.all([cariId('player', idPemain), cariId('hero_skin', idSkin)]);
-  if (!pemain) throw new AppError(404, 'Pemain tidak ditemukan.');
-  if (!skin) throw new AppError(404, 'Skin tidak ditemukan.');
-  if (await ada(db, 'SELECT 1 AS x FROM punya_skin WHERE id_player = ? AND id_skin = ?', [idPemain, skin._id])) throw new AppError(409, pemain.nickname + ' sudah memiliki skin ' + skin.nama_skin + '.');
-  await simpanBaru('punya_skin', 'PS', 4, { id_player: idPemain, id_skin: skin._id });
-  return { id_player: idPemain, id_skin: skin._id, nama_skin: skin.nama_skin };
-}
-
-// Mencabut kepemilikan tidak mengubah draft lama: draft_action menyimpan id_skin yang dipakai saat itu.
-async function cabutSkinPemain(idPemain, idSkin) {
-  const r = await db.exec('DELETE FROM punya_skin WHERE id_player = ? AND id_skin = ?', [idPemain, String(idSkin)]);
-  if (!r.affectedRows) throw new AppError(404, 'Pemain tidak memiliki skin tersebut.');
-  return { dicabut: true };
-}
-
-// ---------------------------------------------------------------------
 // Turnamen
 // ---------------------------------------------------------------------
 // Tanggal "YYYY-MM-DD" (zona Asia/Jakarta). Tanggal yang tidak ada (mis. 31 Februari) ditolak.
@@ -402,6 +380,6 @@ async function hapusTurnamen(id) {
 module.exports = {
   init, parseRoster, kenaliLane,
   daftarTim, ambilTim, buatTim, ubahTim, hapusTim,
-  tambahPemain, tempelPemain, ubahPemain, hapusPemain, tambahSkinPemain, cabutSkinPemain,
+  tambahPemain, tempelPemain, ubahPemain, hapusPemain,
   daftarTurnamen, buatTurnamen, ubahTurnamen, hapusTurnamen,
 };

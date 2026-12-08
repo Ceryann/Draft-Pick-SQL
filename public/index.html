@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#262262">
-  <title>Draft Pick Simulator | Catat dan analisis draft pick Mobile Legends</title>
-  <meta name="description" content="Catat ban dan pick Mobile Legends cukup dengan memilih hero. Tim, roster, battle spell, emblem, riwayat, dan statistik tersimpan di MongoDB.">
+  <title>Draft Pick Simulator</title>
+  <meta name="description" content="Simulasi dan analisis draft pick Mobile Legends.">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,11 +16,12 @@
 </head>
 <body>
   <div class="aurora" aria-hidden="true"><div class="butir"></div></div>
+  <div class="grid-halus" aria-hidden="true"></div>
 
-  <nav class="navbar navbar-expand-md bg-body-tertiary border-bottom sticky-top">
+  <nav class="navbar navbar-expand-md sticky-top">
     <div class="container-xl">
       <a class="navbar-brand" href="index.html">
-        <img class="logo" src="logo.svg" width="28" height="28" alt="">
+        <img class="logo" src="logo.svg" width="26" height="26" alt="">
         <span>Draft Pick <span class="text-info">Simulator</span></span>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
@@ -28,10 +29,10 @@
       </button>
       <div class="collapse navbar-collapse" id="menu">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="#fitur">Fitur</a></li>
-          <li class="nav-item"><a class="nav-link" href="#cara-kerja">Cara kerja</a></li>
+          <li class="nav-item"><a class="nav-link" href="#modul">Modul</a></li>
+          <li class="nav-item"><a class="nav-link" href="#alur">Alur</a></li>
         </ul>
-        <a class="btn btn-info" href="app.html">Masuk</a>
+        <a class="btn btn-info btn-sm px-3" href="app.html">Masuk</a>
       </div>
     </div>
   </nav>
@@ -40,59 +41,61 @@
     <!-- HERO -->
     <section class="landing-hero">
       <div class="container-xl">
-        <div class="row gy-5 gx-lg-5 align-items-center">
-          <div class="col-lg-6">
-            <span class="eyebrow">Untuk analis tim esport Mobile Legends</span>
-            <h1>Catat draft pick turnamen <span class="teks-aksen">tanpa spreadsheet.</span></h1>
-            <p class="lead">Siapkan tim dan roster sekali, lalu catat ban dan pick tiap match cukup dengan memilih hero. Riwayat tersimpan, statistik hero langsung terhitung.</p>
-            <div class="cta-baris">
-              <a class="btn btn-info btn-lg" href="app.html">Masuk ke aplikasi</a>
-              <a class="btn btn-outline-secondary btn-lg" href="#fitur">Lihat fitur</a>
-            </div>
-            <div class="fakta">
-              <div><div class="judul">Alur terpadu</div><div class="label">draft langsung, terjadwal, atau catatan</div></div>
-              <div><div class="judul">Tersimpan otomatis</div><div class="label">tiap giliran langsung ke database</div></div>
-              <div><div class="judul">Data per akun</div><div class="label">analis hanya melihat miliknya</div></div>
-            </div>
+        <div class="hero-center">
+          <span class="eyebrow">MLBB Draft Workspace</span>
+          <h1>Draft Pick <span class="teks-aksen">Simulator</span></h1>
+          <p class="lead">Catat ban &amp; pick, kelola roster, dan pantau statistik hero dalam satu alur.</p>
+          <div class="cta-baris">
+            <a class="btn btn-info btn-lg" href="app.html">Mulai Sekarang</a>
+            <a class="btn btn-outline-secondary btn-lg" href="#modul">Jelajahi Modul</a>
           </div>
+          <div class="fakta">
+            <div><div class="judul">4 Format</div><div class="label">Tournament · Scrim</div></div>
+            <div><div class="judul">Auto-Save</div><div class="label">MySQL Real-time</div></div>
+            <div><div class="judul">Per Analis</div><div class="label">Data Terisolasi</div></div>
+          </div>
+        </div>
 
-          <!-- Pratinjau papan draft (contoh statis, bukan data nyata) -->
-          <div class="col-lg-6">
-            <div class="pratinjau" aria-hidden="true">
-              <div class="pratinjau-kartu">
-                <div class="banner-giliran blue p-3 d-flex justify-content-between align-items-center">
-                  <div>
-                    <div class="small text-secondary">Giliran</div>
-                    <div class="h4 mb-0 sisi-blue">Tim Contoh A <span class="small">(BLUE)</span></div>
-                    <div class="fw-semibold small">PICK hero</div>
+        <div class="pratinjau" aria-hidden="true">
+          <div class="pratinjau-kartu">
+            <div class="pratinjau-top">
+              <span class="status-dot"><span></span>LIVE DRAFT · BO3</span>
+              <span class="badge text-bg-dark">Game 1</span>
+            </div>
+            <div class="banner-giliran blue p-3 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="small text-secondary">Giliran Aktif</div>
+                <div class="h4 mb-0 sisi-blue">Blue Side <span class="small fw-normal opacity-75">· Pick #10</span></div>
+              </div>
+              <div class="text-end"><div class="timer">24</div><div class="small text-secondary">detik</div></div>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <div class="papan bg-sisi-blue">
+                  <h6 class="sisi-blue">Tim Alpha</h6>
+                  <div class="label-kecil">Ban</div>
+                  <div class="ban-row">
+                    <span class="ban-chip">Fanny</span>
+                    <span class="ban-chip">Ling</span>
                   </div>
-                  <div class="text-end"><div class="timer">24</div><div class="small text-secondary">detik</div></div>
+                  <div class="label-kecil">Pick</div>
+                  <div class="slot terisi"><span class="no">#7</span><span class="mini-avatar">K</span><b>Khufra</b></div>
+                  <div class="slot aktif"><span class="no">#10</span><span>Memilih...</span></div>
+                  <div class="slot"><span class="no">#11</span><span>—</span></div>
                 </div>
-                <div class="row g-2">
-                  <div class="col-6">
-                    <div class="papan bg-sisi-blue">
-                      <h6 class="sisi-blue">Tim Contoh A</h6>
-                      <div class="label-kecil">Ban</div>
-                      <div class="slot terisi ban"><span class="no">#1</span><b>Fanny</b></div>
-                      <div class="slot terisi ban"><span class="no">#3</span><b>Ling</b></div>
-                      <div class="label-kecil">Pick</div>
-                      <div class="slot terisi"><span class="no">#7</span><span class="mini-avatar">K</span><b>Khufra</b></div>
-                      <div class="slot aktif"><span class="no">#10</span><span>giliran sekarang</span></div>
-                      <div class="slot"><span class="no">#11</span><span>menunggu</span></div>
-                    </div>
+              </div>
+              <div class="col-6">
+                <div class="papan bg-sisi-red">
+                  <h6 class="sisi-red">Tim Beta</h6>
+                  <div class="label-kecil">Ban</div>
+                  <div class="ban-row">
+                    <span class="ban-chip">Gusion</span>
+                    <span class="ban-chip">Yve</span>
                   </div>
-                  <div class="col-6">
-                    <div class="papan bg-sisi-red">
-                      <h6 class="sisi-red">Tim Contoh B</h6>
-                      <div class="label-kecil">Ban</div>
-                      <div class="slot terisi ban"><span class="no">#2</span><b>Gusion</b></div>
-                      <div class="slot terisi ban"><span class="no">#4</span><b>Yve</b></div>
-                      <div class="label-kecil">Pick</div>
-                      <div class="slot terisi"><span class="no">#8</span><span class="mini-avatar">B</span><b>Beatrix</b></div>
-                      <div class="slot terisi"><span class="no">#9</span><span class="mini-avatar">V</span><b>Valentina</b></div>
-                      <div class="slot"><span class="no">#12</span><span>menunggu</span></div>
-                    </div>
-                  </div>
+                  <div class="label-kecil">Pick</div>
+                  <div class="slot terisi"><span class="no">#8</span><span class="mini-avatar">B</span><b>Beatrix</b></div>
+                  <div class="slot terisi"><span class="no">#9</span><span class="mini-avatar">V</span><b>Valentina</b></div>
+                  <div class="slot"><span class="no">#12</span><span>—</span></div>
                 </div>
               </div>
             </div>
@@ -101,78 +104,171 @@
       </div>
     </section>
 
-    <!-- FITUR -->
-    <section class="seksi" id="fitur">
+    <!-- SIDE SCROLL SHOWCASE -->
+    <section class="seksi" id="modul">
       <div class="container-xl">
-        <h2 class="seksi-judul">Dibuat untuk alur kerja analis</h2>
-        <p class="seksi-sub">Semua yang dibutuhkan untuk mencatat draft dari awal sampai analisis, tanpa mengetik ulang data yang sama.</p>
-        <div class="row g-3">
-          <div class="col-md-6 col-lg-4"><div class="card fitur-kartu"><div class="card-body">
-            <div class="fitur-ikon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.8M18.5 14.8c1.5.7 2.5 2.4 2.5 5.2"/></svg></div>
-            <h3>Tim dan roster sekali buat</h3>
-            <p>Tempel banyak nama pemain sekaligus, lalu roster dipakai di setiap match.</p>
-          </div></div></div>
-          <div class="col-md-6 col-lg-4"><div class="card fitur-kartu"><div class="card-body">
-            <div class="fitur-ikon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.8 1.8M9.5 2.5h5"/></svg></div>
-            <h3>Pencatatan draft fleksibel</h3>
-            <p>Catat draft dengan timer dan Timeout, jadwalkan lebih dulu, atau isi detail pemain langsung maupun belakangan.</p>
-          </div></div></div>
-          <div class="col-md-6 col-lg-4"><div class="card fitur-kartu"><div class="card-body">
-            <div class="fitur-ikon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg></div>
-            <h3>Format draft sebagai data</h3>
-            <p>Ranked Legend, Ranked Mythic, Tournament, dan Scrim. Urutan ban dan pick disimpan sebagai data di database.</p>
-          </div></div></div>
-          <div class="col-md-6 col-lg-4"><div class="card fitur-kartu"><div class="card-body">
-            <div class="fitur-ikon"><svg viewBox="0 0 24 24"><path d="M12 3 20 7v6c0 4-3.4 6.8-8 8-4.6-1.2-8-4-8-8V7z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div>
-            <h3>Detail pick lengkap</h3>
-            <p>Pemain, lane, skin, battle spell, dan emblem untuk tiap pick.</p>
-          </div></div></div>
-          <div class="col-md-6 col-lg-4"><div class="card fitur-kartu"><div class="card-body">
-            <div class="fitur-ikon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-            <h3>Riwayat dan analisis</h3>
-            <p>Buka kembali match lama, lihat win rate, dan telusuri statistik hero serta pemain.</p>
-          </div></div></div>
-          <div class="col-md-6 col-lg-4"><div class="card fitur-kartu"><div class="card-body">
-            <div class="fitur-ikon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg></div>
-            <h3>Aturan dijaga database</h3>
-            <p>Hero tidak bisa dipakai dua kali dalam satu match dan giliran tidak bisa ganda, ditegakkan oleh validator dan unique index MongoDB.</p>
-          </div></div></div>
+        <div class="seksi-head">
+          <div>
+            <span class="seksi-label">Modul Inti</span>
+            <h2 class="seksi-judul mb-0">Fitur Utama</h2>
+          </div>
+          <div class="scroll-kontrol">
+            <span class="scroll-indeks" id="scroll-indeks" aria-live="polite">01 / 06</span>
+            <button type="button" class="btn-scroll" id="scroll-prev" aria-label="Geser ke kiri">
+              <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="btn-scroll" id="scroll-next" aria-label="Geser ke kanan">
+              <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="side-scroll-wrap">
+          <div class="side-scroll-track" id="modul-track" tabindex="0" role="region" aria-label="Daftar modul sistem (geser menyamping)">
+
+            <article class="modul-kartu">
+              <div class="modul-atas">
+                <span class="modul-no">01</span>
+                <div class="fitur-ikon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.8 1.8M9.5 2.5h5"/></svg></div>
+              </div>
+              <div class="modul-visual" aria-hidden="true">
+                <div class="vis-baris">
+                  <span class="vis-pill blue">B1</span>
+                  <span class="vis-pill red">B2</span>
+                  <span class="vis-pill blue">P1</span>
+                  <span class="vis-pill active">24s</span>
+                </div>
+              </div>
+              <h3>Live Draft Board</h3>
+              <div class="modul-tags"><span>Timer</span><span>Timeout</span><span>Undo</span></div>
+            </article>
+
+            <article class="modul-kartu">
+              <div class="modul-atas">
+                <span class="modul-no">02</span>
+                <div class="fitur-ikon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg></div>
+              </div>
+              <div class="modul-visual" aria-hidden="true">
+                <div class="vis-grid">
+                  <span class="vis-chip active">Tournament</span>
+                  <span class="vis-chip">Mythic</span>
+                  <span class="vis-chip">Legend</span>
+                  <span class="vis-chip">Scrim</span>
+                </div>
+              </div>
+              <h3>Format Engine</h3>
+              <div class="modul-tags"><span>BO1–BO7</span><span>Auto Turn</span></div>
+            </article>
+
+            <article class="modul-kartu">
+              <div class="modul-atas">
+                <span class="modul-no">03</span>
+                <div class="fitur-ikon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.8M18.5 14.8c1.5.7 2.5 2.4 2.5 5.2"/></svg></div>
+              </div>
+              <div class="modul-visual" aria-hidden="true">
+                <div class="vis-baris">
+                  <span class="vis-chip">EXP</span>
+                  <span class="vis-chip">JGL</span>
+                  <span class="vis-chip">MID</span>
+                  <span class="vis-chip">GOLD</span>
+                  <span class="vis-chip">ROAM</span>
+                </div>
+              </div>
+              <h3>Tim &amp; Roster</h3>
+              <div class="modul-tags"><span>Bulk Paste</span><span>Reusable</span></div>
+            </article>
+
+            <article class="modul-kartu">
+              <div class="modul-atas">
+                <span class="modul-no">04</span>
+                <div class="fitur-ikon"><svg viewBox="0 0 24 24"><path d="M12 3 20 7v6c0 4-3.4 6.8-8 8-4.6-1.2-8-4-8-8V7z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div>
+              </div>
+              <div class="modul-visual" aria-hidden="true">
+                <div class="vis-baris">
+                  <span class="vis-pill active">Player</span>
+                  <span class="vis-pill">Spell</span>
+                  <span class="vis-pill">Emblem</span>
+                </div>
+              </div>
+              <h3>Detail Pick</h3>
+              <div class="modul-tags"><span>Lane</span><span>Edit Pasca-Match</span></div>
+            </article>
+
+            <article class="modul-kartu">
+              <div class="modul-atas">
+                <span class="modul-no">05</span>
+                <div class="fitur-ikon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+              </div>
+              <div class="modul-visual" aria-hidden="true">
+                <div class="vis-bars">
+                  <div class="vis-bar"><span style="width:82%"></span></div>
+                  <div class="vis-bar"><span style="width:64%"></span></div>
+                  <div class="vis-bar"><span style="width:48%"></span></div>
+                </div>
+              </div>
+              <h3>Statistik &amp; Win Rate</h3>
+              <div class="modul-tags"><span>Presence</span><span>Hero Pool</span></div>
+            </article>
+
+            <article class="modul-kartu">
+              <div class="modul-atas">
+                <span class="modul-no">06</span>
+                <div class="fitur-ikon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg></div>
+              </div>
+              <div class="modul-visual" aria-hidden="true">
+                <div class="vis-baris">
+                  <span class="vis-pill ok">Unique Hero ✓</span>
+                  <span class="vis-pill ok">Turn Lock ✓</span>
+                </div>
+              </div>
+              <h3>Validasi Database</h3>
+              <div class="modul-tags"><span>MySQL</span><span>Schema Guard</span></div>
+            </article>
+
+          </div>
+          <div class="scroll-progres" aria-hidden="true"><div class="scroll-progres-isi" id="scroll-progres"></div></div>
         </div>
       </div>
     </section>
 
-    <!-- CARA KERJA -->
-    <section class="seksi" id="cara-kerja">
+    <!-- ALUR RINGKAS -->
+    <section class="seksi pt-2" id="alur">
       <div class="container-xl">
-        <h2 class="seksi-judul">Tiga langkah dari draft sampai analisis</h2>
-        <p class="seksi-sub">Alurnya sengaja singkat supaya fokus tetap ke pertandingan.</p>
-        <div class="row g-3">
-          <div class="col-md-4"><div class="langkah">
-            <div class="langkah-no">1</div>
-            <h3>Siapkan tim dan turnamen</h3>
-            <p>Buat tim beserta rosternya sekali, lalu kelompokkan match dalam turnamen lengkap dengan tahap dan game ke-.</p>
-          </div></div>
-          <div class="col-md-4"><div class="langkah">
-            <div class="langkah-no">2</div>
-            <h3>Catat draft bergiliran</h3>
-            <p>Pilih format dan sisi Blue atau Red, lalu pilih hero tiap giliran. Setiap langkah langsung tersimpan.</p>
-          </div></div>
-          <div class="col-md-4"><div class="langkah">
-            <div class="langkah-no">3</div>
-            <h3>Tutup match dan analisis</h3>
-            <p>Catat pemenang, lalu buka riwayat dan analisis kapan saja.</p>
-          </div></div>
+        <div class="alur-strip">
+          <div class="alur-item">
+            <span class="langkah-no">01</span>
+            <div>
+              <h3>Setup Tim</h3>
+              <span>Roster &amp; turnamen</span>
+            </div>
+          </div>
+          <div class="alur-item">
+            <span class="langkah-no">02</span>
+            <div>
+              <h3>Draft Match</h3>
+              <span>Ban &amp; pick bergiliran</span>
+            </div>
+          </div>
+          <div class="alur-item">
+            <span class="langkah-no">03</span>
+            <div>
+              <h3>Analisis</h3>
+              <span>Win rate &amp; riwayat</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- AJAKAN AKHIR -->
-    <section class="seksi pt-2">
+    <!-- CTA MINIMALIS -->
+    <section class="seksi pt-0">
       <div class="container-xl">
         <div class="cta-band">
-          <h2>Siap mencatat draft pertamamu?</h2>
-          <p>Masuk ke aplikasi dan buat match pertama dalam beberapa menit.</p>
-          <a class="btn btn-info btn-lg" href="app.html">Masuk ke aplikasi</a>
+          <div>
+            <h2>Mulai match pertama.</h2>
+            <span>Siap dalam hitungan menit.</span>
+          </div>
+          <a class="btn btn-info btn-lg" href="app.html">Masuk Aplikasi</a>
         </div>
       </div>
     </section>
@@ -181,10 +277,97 @@
   <footer class="footer-landing">
     <div class="container-xl d-flex flex-wrap justify-content-between align-items-center gap-2">
       <span class="merek"><img src="logo.svg" alt="">Draft Pick Simulator</span>
-      <span>Proyek mata kuliah Basis Data · Express + MongoDB. Bukan produk resmi Moonton.</span>
+      <span>Express · MySQL</span>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      var track = document.getElementById('modul-track');
+      var prev = document.getElementById('scroll-prev');
+      var next = document.getElementById('scroll-next');
+      var progres = document.getElementById('scroll-progres');
+      var indeks = document.getElementById('scroll-indeks');
+      if (!track) return;
+
+      var cards = track.querySelectorAll('.modul-kartu');
+      var total = cards.length;
+      var ticking = false;
+
+      function stepSize() {
+        if (!cards.length) return 320;
+        var style = getComputedStyle(track);
+        var gap = parseFloat(style.columnGap || style.gap) || 16;
+        return cards[0].getBoundingClientRect().width + gap;
+      }
+
+      function updateUi() {
+        ticking = false;
+        var max = track.scrollWidth - track.clientWidth;
+        var left = track.scrollLeft;
+        var ratio = max > 0 ? Math.min(1, Math.max(0, left / max)) : 1;
+
+        if (progres) progres.style.width = Math.max(18, Math.round(ratio * 100)) + '%';
+        if (prev) prev.disabled = left <= 4;
+        if (next) next.disabled = left >= max - 4;
+        if (indeks && total) {
+          var current = Math.min(total, Math.max(1, Math.round(ratio * (total - 1)) + 1));
+          indeks.textContent = String(current).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+        }
+      }
+
+      track.addEventListener('scroll', function () {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateUi);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', updateUi, { passive: true });
+
+      if (prev) prev.addEventListener('click', function () {
+        track.scrollBy({ left: -stepSize(), behavior: 'smooth' });
+      });
+      if (next) next.addEventListener('click', function () {
+        track.scrollBy({ left: stepSize(), behavior: 'smooth' });
+      });
+
+      // Click & drag untuk desktop mouse
+      var isDown = false, startX = 0, scrollStart = 0;
+      track.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        isDown = true;
+        startX = e.clientX;
+        scrollStart = track.scrollLeft;
+        track.classList.add('dragging');
+        track.setPointerCapture(e.pointerId);
+      });
+      track.addEventListener('pointermove', function (e) {
+        if (!isDown) return;
+        track.scrollLeft = scrollStart - (e.clientX - startX);
+      });
+      function stopDrag() {
+        if (!isDown) return;
+        isDown = false;
+        track.classList.remove('dragging');
+      }
+      track.addEventListener('pointerup', stopDrag);
+      track.addEventListener('pointercancel', stopDrag);
+
+      // Navigasi panah keyboard saat area scroll difokuskan
+      track.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          track.scrollBy({ left: stepSize(), behavior: 'smooth' });
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          track.scrollBy({ left: -stepSize(), behavior: 'smooth' });
+        }
+      });
+
+      updateUi();
+    })();
+  </script>
 </body>
 </html>

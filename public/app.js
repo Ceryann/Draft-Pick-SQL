@@ -14,8 +14,8 @@ const PALET = [
   'linear-gradient(145deg,#f472b6,#a21caf)', 'linear-gradient(145deg,#a78bfa,#6d28d9)', 'linear-gradient(145deg,#4ade80,#047857)', 'linear-gradient(145deg,#fb923c,#be123c)',
 ];
 const warnaHero = (nama) => PALET[[...String(nama)].reduce((a, c) => a + c.charCodeAt(0), 0) % PALET.length];
-// Keterangan tambahan satu pick: pemain, lane, skin, battle spell, emblem
-const infoPick = (a) => [a.pemain, a.lane, a.skin, a.spell, a.emblem && a.emblem + ' emblem'].filter(Boolean).map(esc).join(' · ');
+// Keterangan tambahan satu pick: pemain, lane, battle spell, emblem
+const infoPick = (a) => [a.pemain, a.lane, a.spell, a.emblem && a.emblem + ' emblem'].filter(Boolean).map(esc).join(' · ');
 
 let pengguna = null; // akun yang sedang masuk: { _id, username, nama, peran }
 const admin_ = () => Boolean(pengguna) && pengguna.peran === 'admin';
@@ -138,7 +138,7 @@ function layarMasuk(setup, pesan, mode = 'login') {
       </ul>`}
       <h1 class="mb-1">${setup ? 'Buat akun admin' : daftar ? 'Daftar akun analis' : 'Masuk'}</h1>
       <p class="text-secondary small mb-3">${setup
-        ? 'Belum ada akun. Akun pertama ini menjadi <b>admin</b>: mengelola data master (hero, spell, skin, format) dan akun analis. Simulasi serta rekap pertandingan dijalankan dengan akun <b>analis</b>.'
+        ? 'Belum ada akun. Akun pertama ini menjadi <b>admin</b>: mengelola data master (hero, spell, format) dan akun analis. Simulasi serta rekap pertandingan dijalankan dengan akun <b>analis</b>.'
         : daftar
           ? 'Buat akun <b>analis</b> untuk mencatat tim, turnamen, simulasi draft, dan analisis pertandingan.'
           : 'Masuk untuk membuka aplikasi sesuai peran akun Anda.'}</p>
@@ -272,13 +272,13 @@ async function halamanPengguna() {
 
 // ===================== 1. BERANDA =====================
 async function berandaAdmin() {
-  const [heroes, roles, servers, skins, spells, emblems, formats, penggunaDaftar] = await Promise.all([
+  const [heroes, roles, servers, spells, emblems, formats, penggunaDaftar] = await Promise.all([
     api('/api/heroes?semua=1'), api('/api/roles'), api('/api/servers'),
-    api('/api/master/hero_skin'), api('/api/spells'), api('/api/emblems'),
+    api('/api/spells'), api('/api/emblems'),
     api('/api/formats?semua=1'), api('/api/pengguna'),
   ]);
   const stat = [
-    ['Hero', heroes.length], ['Skin hero', skins.length],
+    ['Hero', heroes.length], ['Role & Server', roles.length + servers.length],
     ['Spell & Emblem', spells.length + emblems.length], ['Pengguna', penggunaDaftar.length],
   ];
   const rincian = [
@@ -292,7 +292,7 @@ async function berandaAdmin() {
     <div class="row g-4 align-items-center beranda-hero">
       <div class="col-lg-7">
         <h1 class="judul-utama">Kelola data master dan akun analis.</h1>
-        <p class="beranda-lead">Sebagai <b>admin</b>, Anda mengelola data referensi (hero, role, server, skin, battle spell, emblem, dan format draft) serta akun pengguna. Simulasi draft dan rekap pertandingan hanya dapat dijalankan oleh akun <b>analis</b>.</p>
+        <p class="beranda-lead">Sebagai <b>admin</b>, Anda mengelola data referensi (hero, role, server, battle spell, emblem, dan format draft) serta akun pengguna. Simulasi draft dan rekap pertandingan hanya dapat dijalankan oleh akun <b>analis</b>.</p>
         <div class="beranda-aksi">
           <a class="btn btn-info" href="#/admin">Kelola Data Master</a>
           <a class="btn btn-outline-secondary" href="#/pengguna">Kelola Pengguna</a>
@@ -321,7 +321,7 @@ async function beranda() {
     <div class="row g-4 align-items-center mb-4">
       <div class="col-lg-7">
         <h1 class="display-6 fw-bold">Catat dan analisis draft pick turnamen Mobile Legends.</h1>
-        <p class="text-secondary">Siapkan tim dan roster sekali, lalu pilih tim Blue dan Red untuk setiap match. Anda bisa langsung memilih hero dan melengkapi pemain, lane, spell, emblem, dan skin saat draft maupun belakangan.</p>
+        <p class="text-secondary">Siapkan tim dan roster sekali, lalu pilih tim Blue dan Red untuk setiap match. Anda bisa langsung memilih hero dan melengkapi pemain, lane, spell, dan emblem saat draft maupun belakangan.</p>
         <a class="btn btn-info btn-lg" href="#/setup">Match Baru</a>
         <a class="btn btn-outline-secondary btn-lg ms-2" href="#/tim">Tim &amp; Roster</a>
         <a class="btn btn-outline-secondary btn-lg ms-2" href="#/riwayat">Riwayat</a>
@@ -426,7 +426,7 @@ document.addEventListener('click', async (e) => {
   } catch (er) { if (mulai) mulai.disabled = false; if (batalMatch) batalMatch.disabled = false; if (hapus) hapus.disabled = false; toast(er.message); }
 });
 
-// ----- Isian detail pick (pemain, lane, skin, spell, emblem), dipakai saat draft dan halaman Lengkapi pick -----
+// ----- Isian detail pick (pemain, lane, spell, emblem), dipakai saat draft dan halaman Lengkapi pick -----
 function formDetail(idp, o) {
   const n = o.nilai || {};
   return `
@@ -437,8 +437,6 @@ function formDetail(idp, o) {
       <div class="col-6"><label class="form-label small mb-1">Lane</label>
         <select id="${idp}-lane" class="form-select form-select-sm"><option value="">- belum diisi -</option>
           ${o.lanes.map((x) => `<option${n.lane === x ? ' selected' : ''}${o.laneDipakai.has(x) && n.lane !== x ? ' disabled' : ''}>${esc(x)}</option>`).join('')}</select></div>
-      <div class="col-12"><label class="form-label small mb-1">Skin (milik pemain)</label>
-        <select id="${idp}-skin" class="form-select form-select-sm"><option value="">Tanpa skin</option></select></div>
       <div class="col-6"><label class="form-label small mb-1">Battle spell</label>
         <select id="${idp}-spell" class="form-select form-select-sm"><option value="">- opsional -</option>
           ${o.spells.map((s) => `<option value="${esc(s._id)}"${n.id_spell === s._id ? ' selected' : ''}>${esc(s.nama_spell)}</option>`).join('')}</select></div>
@@ -447,27 +445,17 @@ function formDetail(idp, o) {
           ${o.emblems.map((e) => `<option value="${esc(e._id)}"${n.id_emblem === e._id ? ' selected' : ''}>${esc(e.nama_emblem)}</option>`).join('')}</select></div>
     </div>`;
 }
-// Menghubungkan isian: skin mengikuti pemain dan hero; jungler disarankan memakai Retribution
-function pasangDetail(idp, ambilHero, spells, skinAwal) {
-  const segarkan = async (pilih) => {
-    const sel = $('#' + idp + '-skin'), p = $('#' + idp + '-pemain').value, h = ambilHero();
-    sel.innerHTML = '<option value="">Tanpa skin</option>';
-    if (!p || !h) return;
-    (await api('/api/players/' + p + '/skins?id_hero=' + h)).forEach((s) => sel.insertAdjacentHTML('beforeend', `<option value="${esc(s._id)}">${esc(s.nama_skin)} (${esc(s.tier)})</option>`));
-    if (pilih) sel.value = pilih;
-  };
-  $('#' + idp + '-pemain').addEventListener('change', () => segarkan().catch((e) => toast(e.message)));
+// Menghubungkan isian: jungler disarankan memakai Retribution
+function pasangDetail(idp, spells) {
   $('#' + idp + '-lane').addEventListener('change', (e) => {
     const r = spells.find((s) => s.nama_spell === 'Retribution'), sp = $('#' + idp + '-spell');
     if (e.target.value === 'Jungle' && r && !sp.value) sp.value = r._id;
   });
-  segarkan(skinAwal).catch((e) => toast(e.message));
-  return segarkan;
 }
 // kosong = '' agar server menghapus isian lama (halaman Lengkapi); tanpa kosong = undefined (draft baru)
 function bacaDetail(idp, kosong) {
   const v = (k) => { const x = $('#' + idp + '-' + k).value; return x || (kosong ? '' : undefined); };
-  return { id_player: v('pemain'), lane: v('lane'), id_skin: v('skin'), id_spell: v('spell'), id_emblem: v('emblem') };
+  return { id_player: v('pemain'), lane: v('lane'), id_spell: v('spell'), id_emblem: v('emblem') };
 }
 
 // ===================== 2. SETUP MATCH =====================
@@ -670,7 +658,7 @@ async function draft(id) {
     $('#konfirmasi').addEventListener('click', () => konfirmasi(false));
     $('#timeout').addEventListener('click', () => konfirmasi(true));
     $('#undo').addEventListener('click', undo);
-    app._segarkanSkin = pick ? pasangDetail('d', () => dipilih, spells) : null;
+    if (pick) pasangDetail('d', spells);
     mulaiTimer(f.durasi_giliran_detik);
   }
 
@@ -683,7 +671,7 @@ async function draft(id) {
       return `
       <div class="hero-card${pakai ? ' terpakai' : ''}${pilih ? ' dipilih' : ''}" data-id="${esc(h._id)}" role="button" ${pakai ? 'aria-disabled="true"' : 'tabindex="0"'} aria-pressed="${pilih}"
         aria-label="${esc(h.nama_hero)}${pakai ? ', sudah dipakai di match ini' : ''}" title="${pakai ? 'Sudah dipakai di match ini' : ''}">
-        <div class="avatar" style="background:${warnaHero(h.nama_hero)}" aria-hidden="true">${esc(h.nama_hero[0])}</div>
+        <div class="avatar" style="background:${warnaHero(h.nama_hero)}" aria-hidden="true">${esc(h.nama_hero[0])}<img src="img/hero/${esc(h.nama_hero.toLowerCase().replace(/[^a-z0-9]/g, ''))}.png" alt="" loading="lazy" onerror="this.remove()"></div>
         <div class="nama">${esc(h.nama_hero)}</div><div class="role">${esc((h.roles[0] || {}).nama_role || '')}</div></div>`;
     }).join('')
       : '<div class="text-secondary p-3">Hero tidak ditemukan.</div>';
@@ -692,7 +680,6 @@ async function draft(id) {
       $$('.hero-card').forEach((x) => { const aktif = x === k; x.classList.toggle('dipilih', aktif); x.setAttribute('aria-pressed', aktif); });
       const hero = heroes.find((h) => h._id === dipilih);
       $('#pilihan').textContent = hero.nama_hero;
-      if (app._segarkanSkin) app._segarkanSkin();
       const selEmblem = $('#d-emblem');
       if (selEmblem && !selEmblem.value) {
         const e = emblems.find((x) => x.nama_emblem === (hero.roles[0] || {}).nama_role);
@@ -768,7 +755,6 @@ async function lengkapi(id) {
   let st = await api('/api/matches/' + id + '/state');
   if (st.match.status === 'Terjadwal') { location.hash = '#/match/' + id; return; }
   const [lanes, spells, emblems] = await Promise.all([api('/api/lanes'), api('/api/spells'), api('/api/emblems')]);
-  const heroId = (a) => a.id_hero;
 
   function render() {
     const picks = st.aksi.filter((a) => a.tipe_aksi === 'PICK' && a.id_hero);
@@ -795,7 +781,7 @@ async function lengkapi(id) {
       </div>
       <div class="mt-3"><a class="btn btn-outline-secondary" href="#/${st.match.status === 'Selesai' ? 'match' : 'ringkasan'}/${esc(id)}">Selesai</a></div>`;
 
-    picks.forEach((a) => pasangDetail('l' + a.turn_number, () => heroId(a), spells, a.id_skin));
+    picks.forEach((a) => pasangDetail('l' + a.turn_number, spells));
     $$('[data-simpan]').forEach((b) => b.addEventListener('click', async () => {
       const turn = b.dataset.simpan;
       b.disabled = true;
@@ -951,8 +937,8 @@ async function detailMatch(id) {
     </div>
     ${m.status === 'Terjadwal' ? '<div class="alert alert-info">Match ini belum dimulai. Draft bisa diisi setelah dimulai.</div>' : papanStatik(board, teams)}
     ${board.length ? `<h6 class="mt-4">Urutan langkah</h6>
-    <div class="table-responsive"><table class="table table-sm tabel-rapat"><thead><tr><th>#</th><th>Sisi</th><th>Aksi</th><th>Hero</th><th>Pemain</th><th>Lane</th><th>Skin</th><th>Spell</th><th>Emblem</th>${adaDurasi ? '<th>Durasi</th>' : ''}</tr></thead><tbody>
-      ${board.map((a) => `<tr class="${a.status === 'Timeout' ? 'table-warning' : ''}"><td>${a.turn_number}</td><td class="sisi-${warna(a.sisi)}">${esc(a.sisi)}</td><td>${esc(a.tipe_aksi)}</td><td>${a.status === 'Timeout' ? '<i>Timeout</i>' : esc(a.hero)}</td><td>${esc(a.pemain || '-')}</td><td>${esc(a.lane || '-')}</td><td>${esc(a.skin || '-')}</td><td>${esc(a.spell || '-')}</td><td>${esc(a.emblem || '-')}</td>${adaDurasi ? `<td>${a.durasi_detik == null ? '-' : a.durasi_detik + ' dtk'}</td>` : ''}</tr>`).join('')}
+    <div class="table-responsive"><table class="table table-sm tabel-rapat"><thead><tr><th>#</th><th>Sisi</th><th>Aksi</th><th>Hero</th><th>Pemain</th><th>Lane</th><th>Spell</th><th>Emblem</th>${adaDurasi ? '<th>Durasi</th>' : ''}</tr></thead><tbody>
+      ${board.map((a) => `<tr class="${a.status === 'Timeout' ? 'table-warning' : ''}"><td>${a.turn_number}</td><td class="sisi-${warna(a.sisi)}">${esc(a.sisi)}</td><td>${esc(a.tipe_aksi)}</td><td>${a.status === 'Timeout' ? '<i>Timeout</i>' : esc(a.hero)}</td><td>${esc(a.pemain || '-')}</td><td>${esc(a.lane || '-')}</td><td>${esc(a.spell || '-')}</td><td>${esc(a.emblem || '-')}</td>${adaDurasi ? `<td>${a.durasi_detik == null ? '-' : a.durasi_detik + ' dtk'}</td>` : ''}</tr>`).join('')}
     </tbody></table></div>` : ''}`;
 }
 
@@ -973,37 +959,14 @@ async function daftarPemain() {
 }
 
 async function profilPemain(id) {
-  const [{ player: p, skin, stat }, semuaSkin] = await Promise.all([api('/api/players/' + id), api('/api/master/hero_skin')]);
-  // Skin yang belum dimiliki, dikelompokkan per hero. Pick hanya boleh memakai skin yang dimiliki pemain (F13).
-  const dimiliki = new Set(skin.map((s) => s.id_skin));
-  const perHero = new Map();
-  semuaSkin.filter((s) => !dimiliki.has(s._id)).forEach((s) => perHero.set(s.nama_hero, (perHero.get(s.nama_hero) || []).concat(s)));
-  const opsiSkin = [...perHero].map(([h, daftar]) => `<optgroup label="${esc(h)}">${daftar.map((s) => `<option value="${esc(s._id)}">${esc(s.nama_skin)} (${esc(s.tier)})</option>`).join('')}</optgroup>`).join('');
-  const formSkin = !semuaSkin.length ? '<div class="small text-secondary mt-2">Belum ada skin di data master. ' + (admin_() ? 'Tambahkan lewat <a href="#/admin">Data Master › Skin hero</a>.' : 'Minta admin menambahkannya di data master.') + '</div>'
-    : opsiSkin ? `<div class="input-group input-group-sm mt-3"><select class="form-select" id="skin-baru" aria-label="Skin yang akan ditambahkan"><option value="">- tambah skin -</option>${opsiSkin}</select><button class="btn btn-outline-info" id="skin-tambah">Tambah</button></div>`
-      : '<div class="small text-secondary mt-2">Semua skin di data master sudah dimiliki.</div>';
+  const { player: p, stat } = await api('/api/players/' + id);
   app.innerHTML = `
     <a href="#/pemain" class="small">‹ Pemain</a> · <a href="#/analisis/pemain/${esc(p._id)}" class="small">Analisis pemain</a>
     <h2 class="h4 mt-2">${esc(p.nickname)}</h2>
     <p class="text-secondary">${[p.nama_tim, p.nama_server, p.rank, p.lane_utama && 'lane utama ' + p.lane_utama].filter(Boolean).map(esc).join(' · ') || 'Belum ada keterangan.'}</p>
-    <div class="row g-3"><div class="col-lg-7"><div class="card"><div class="card-body"><h6>Statistik per hero</h6>
+    <div class="card"><div class="card-body"><h6>Statistik per hero</h6>
       <div class="table-responsive"><table class="table table-sm tabel-rapat mb-0"><thead><tr><th>Hero</th><th>Match</th><th>Menang</th><th>Win rate</th><th>MMR</th></tr></thead><tbody>
-      ${stat.map((s) => `<tr><td>${esc(s.hero)}</td><td>${s.total_match_hero}</td><td>${s.total_menang}</td><td>${s.win_rate}%</td><td>${s.mmr_hero}</td></tr>`).join('') || '<tr><td colspan="5" class="text-secondary">Belum ada data.</td></tr>'}</tbody></table></div></div></div></div>
-    <div class="col-lg-5"><div class="card"><div class="card-body"><h6>Skin yang dimiliki (${skin.length})</h6>
-      ${skin.map((s) => `<div class="d-flex justify-content-between align-items-center small border-bottom py-1"><span>${esc(s.nama_skin)}</span><span class="text-secondary">${esc(s.hero)} · ${esc(s.tier)}
-        <button class="btn btn-sm btn-outline-danger py-0 ms-2" data-lepas="${esc(s.id_skin)}" aria-label="Lepas skin ${esc(s.nama_skin)}">Lepas</button></span></div>`).join('') || '<div class="text-secondary small">Belum punya skin.</div>'}
-      ${formSkin}</div></div></div></div>`;
-  const ubahSkin = async (aksi) => { try { await aksi(); await navigasi(); } catch (e) { toast(e.message); } };
-  const tambah = $('#skin-tambah');
-  if (tambah) tambah.addEventListener('click', () => {
-    const v = $('#skin-baru').value;
-    if (!v) return toast('Pilih skin dulu.', 'warning');
-    tambah.disabled = true;
-    ubahSkin(() => api('/api/players/' + id + '/skins', { method: 'POST', body: { id_skin: v } })).then(() => { tambah.disabled = false; });
-  });
-  $$('[data-lepas]').forEach((b) => b.addEventListener('click', () => {
-    if (confirm('Lepas skin ini dari ' + p.nickname + '? Draft lama yang sudah memakainya tidak berubah.')) ubahSkin(() => api('/api/players/' + id + '/skins/' + encodeURIComponent(b.dataset.lepas), { method: 'DELETE' }));
-  }));
+      ${stat.map((s) => `<tr><td>${esc(s.hero)}</td><td>${s.total_match_hero}</td><td>${s.total_menang}</td><td>${s.win_rate}%</td><td>${s.mmr_hero}</td></tr>`).join('') || '<tr><td colspan="5" class="text-secondary">Belum ada data.</td></tr>'}</tbody></table></div></div></div>`;
 }
 
 // ===================== TIM & ROSTER =====================
@@ -1204,7 +1167,7 @@ async function halamanTurnamen() {
 }
 
 // ===================== ANALISIS (tahap 3) =====================
-// Angka dihitung oleh MongoDB (server/analisisService.js). Win rate = menang / match yang pemenangnya dicatat.
+// Angka dihitung oleh MySQL (server/analisisService.js). Win rate = menang / match yang pemenangnya dicatat.
 const fmtWr = (wr, dicatat) => (wr == null ? '<span class="text-secondary">-</span>' : `<b>${wr}%</b> <span class="small text-secondary">(${dicatat} dicatat)</span>`);
 const kartuAngka = (label, nilai, ket) => `<div class="col-6 col-md-3"><div class="card h-100"><div class="card-body py-3 text-center">
   <div class="stat-angka">${nilai}</div><div class="small text-secondary">${esc(label)}</div>${ket ? `<div class="small text-secondary">${ket}</div>` : ''}</div></div></div>`;
@@ -1293,7 +1256,7 @@ function analisisTurnamenHtml(r) {
 
 function analisisPemainHtml(r) {
   const k = r.ringkasan, p = r.pemain;
-  const tautan = `<a class="small" href="#/pemain/${esc(p._id)}">Profil &amp; skin</a>${p.id_tim ? ` · <a class="small" href="#/analisis/tim/${esc(p.id_tim)}">Analisis ${esc(p.nama_tim)}</a>` : ''}`;
+  const tautan = `<a class="small" href="#/pemain/${esc(p._id)}">Profil pemain</a>${p.id_tim ? ` · <a class="small" href="#/analisis/tim/${esc(p.id_tim)}">Analisis ${esc(p.nama_tim)}</a>` : ''}`;
   if (!k.main) return `<h3 class="h5">${esc(p.nickname)}</h3><div class="mb-2">${tautan}</div>${belumAda('Belum ada pick milik pemain ini di match yang selesai. Isi pemain lewat halaman <b>Lengkapi pick</b>.')}`;
   return `
     <h3 class="h5 mb-0">${esc(p.nickname)} ${p.aktif ? '' : '<span class="badge text-bg-secondary">nonaktif</span>'}</h3>
@@ -1317,12 +1280,11 @@ function analisisPemainHtml(r) {
 // ===================== ADMIN (F1, F2) =====================
 async function admin() {
   if (!admin_()) throw new Error('Halaman ini khusus admin.');
-  const [heroes, roles, servers, formats, spells, emblems, skins] = await Promise.all([
-    api('/api/heroes?semua=1'), api('/api/roles'), api('/api/servers'), api('/api/formats?semua=1'), api('/api/spells'), api('/api/emblems'), api('/api/master/hero_skin'),
+  const [heroes, roles, servers, formats, spells, emblems] = await Promise.all([
+    api('/api/heroes?semua=1'), api('/api/roles'), api('/api/servers'), api('/api/formats?semua=1'), api('/api/spells'), api('/api/emblems'),
   ]);
-  const TIER = ['Basic', 'Elite', 'Epic', 'Special', 'Legend', 'Collector'];
   const optRole = (sel, kosong) => (kosong ? '<option value="">' + kosong + '</option>' : '') + roles.map((r) => `<option value="${esc(r._id)}"${sel === r._id ? ' selected' : ''}>${esc(r.nama_role)}</option>`).join('');
-  const TAB = { hero: 'Hero', role: 'Role', server: 'Server', skin: 'Skin hero', spell: 'Battle spell', emblem: 'Emblem', format: 'Format draft' };
+  const TAB = { hero: 'Hero', role: 'Role', server: 'Server', spell: 'Battle spell', emblem: 'Emblem', format: 'Format draft' };
   app.innerHTML = `
     <h2 class="h4">Admin data master</h2>
     <ul class="nav nav-tabs mb-3" id="admin-tab">${Object.keys(TAB).map((t, i) => `<li class="nav-item"><button class="nav-link${i ? '' : ' active'}" data-a="${t}">${TAB[t]}</button></li>`).join('')}</ul>
@@ -1351,22 +1313,6 @@ async function admin() {
     },
     role() { return sederhana('role', 'nama_role', roles); },
     server() { return sederhana('server', 'nama_server', servers); },
-    skin() {
-      const optTier = (sel) => TIER.map((t) => `<option${sel === t ? ' selected' : ''}>${t}</option>`).join('');
-      const aktif = heroes.filter((h) => h.aktif).sort((a, b) => a.nama_hero.localeCompare(b.nama_hero, 'id'));
-      return `<div class="alert alert-info small">Skin yang Anda tambahkan di sini tersedia bagi analis untuk diberikan ke pemain melalui profil pemain. Skin yang sudah dimiliki pemain tidak bisa dihapus sebelum dilepas oleh analis.</div>
-        <form id="form-skin" class="row g-2 mb-3 align-items-end">
-          <div class="col-md-3"><label class="form-label small mb-0">Hero</label><select class="form-select form-select-sm" name="id_hero" required><option value="">- pilih -</option>${aktif.map((h) => `<option value="${esc(h._id)}">${esc(h.nama_hero)}</option>`).join('')}</select></div>
-          <div class="col-md-3"><label class="form-label small mb-0">Nama skin</label><input class="form-control form-control-sm" name="nama_skin" required maxlength="60"></div>
-          <div class="col-md-2"><label class="form-label small mb-0">Tier</label><select class="form-select form-select-sm" name="tier" required>${optTier('Epic')}</select></div>
-          <div class="col-md-2"><label class="form-label small mb-0">Harga diamond (opsional)</label><input class="form-control form-control-sm" name="harga_diamond" type="number" min="0"></div>
-          <div class="col-md-2"><button class="btn btn-info btn-sm w-100">Tambah skin</button></div></form>
-        <div class="table-responsive"><table class="table table-sm align-middle tabel-rapat"><thead><tr><th>ID</th><th>Hero</th><th>Skin</th><th>Tier</th><th>Diamond</th><th></th></tr></thead><tbody>
-        ${skins.map((s) => `<tr data-id="${esc(s._id)}"><td>${esc(s._id)}</td><td>${esc(s.nama_hero || s.id_hero)}</td>
-          <td><input class="form-control form-control-sm" data-f="nama_skin" value="${esc(s.nama_skin)}" maxlength="60"></td>
-          <td style="width:130px"><select class="form-select form-select-sm" data-f="tier">${optTier(s.tier)}</select></td>
-          <td style="width:120px"><input class="form-control form-control-sm" data-f="harga_diamond" type="number" min="0" value="${s.harga_diamond ?? ''}" placeholder="-"></td>${tombol}</tr>`).join('') || '<tr><td colspan="6" class="text-secondary">Belum ada skin.</td></tr>'}</tbody></table></div>`;
-    },
     spell() {
       return `<form id="form-spell" class="row g-2 mb-3 align-items-end">
           <div class="col-md-3"><label class="form-label small mb-0">Nama spell</label><input class="form-control form-control-sm" name="nama_spell" required maxlength="40"></div>
@@ -1405,7 +1351,7 @@ async function admin() {
 
   function pasang(tab) {
     const isi = $('#admin-isi'); isi.innerHTML = panel[tab]();
-    const koleksi = { hero: 'hero', role: 'role', server: 'server', skin: 'hero_skin', spell: 'spell', emblem: 'emblem' }[tab];
+    const koleksi = { hero: 'hero', role: 'role', server: 'server', spell: 'spell', emblem: 'emblem' }[tab];
     const form = $('form', isi);
     if (form) form.addEventListener('submit', async (e) => {
       e.preventDefault();

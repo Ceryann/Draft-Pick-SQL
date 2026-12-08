@@ -51,15 +51,6 @@ FROM (
 ORDER BY t.win_rate DESC
 LIMIT 5;
 
--- === C4. Skin yang dimiliki tiap pemain: JOIN + GROUP_CONCAT ===
-SELECT p.nickname AS pemain, COUNT(*) AS jumlah, GROUP_CONCAT(s.nama_skin ORDER BY s.nama_skin SEPARATOR ', ') AS skin
-FROM punya_skin ps
-JOIN hero_skin s ON s._id = ps.id_skin
-JOIN player p ON p._id = ps.id_player
-GROUP BY p._id, p.nickname
-ORDER BY jumlah DESC
-LIMIT 3;
-
 -- === C5. Jumlah match dan rata-rata durasi draft per format ===
 SELECT f.nama_format AS format, COUNT(*) AS jumlah_match, ROUND(AVG(m.durasi_draft_detik), 0) AS rata2_detik
 FROM `match` m
@@ -167,11 +158,6 @@ INSERT INTO draft_action (_id, id_match, id_team, turn_number, tipe_aksi, status
 SELECT 'A99999', id_match, id_team, 99, 'BAN', 'Selesai', id_hero, 1, UTC_TIMESTAMP(3)
 FROM draft_action WHERE id_hero IS NOT NULL LIMIT 1;
 
--- PICK dengan skin tetapi tanpa pemain: pelanggaran CHECK ck_action_skin_pemain (3819)
-INSERT INTO draft_action (_id, id_match, id_team, turn_number, tipe_aksi, status, id_hero, id_skin, waktu_aksi)
-SELECT 'A99998', id_match, id_team, 98, 'PICK', 'Selesai', 'H020', 'SK0001', UTC_TIMESTAMP(3)
-FROM team LIMIT 1;
-
 -- BAN dengan battle spell: pelanggaran CHECK ck_action_detail_pick (3819)
 INSERT INTO draft_action (_id, id_match, id_team, turn_number, tipe_aksi, status, id_hero, id_spell, waktu_aksi)
 SELECT 'A99997', id_match, id_team, 97, 'BAN', 'Selesai', 'H021', 'SP10', UTC_TIMESTAMP(3)
@@ -186,10 +172,10 @@ FROM team LIMIT 1;
 UPDATE `match` SET pemenang = 'BLUE' WHERE status <> 'Selesai' LIMIT 1;
 
 -- Referensi yatim (pengganti cekReferensi()): hero tidak ada ditolak foreign key (1452)
-INSERT INTO hero_skin (_id, id_hero, nama_skin, tier) VALUES ('SK9999', 'H999', 'Skin Yatim', 'Epic');
+INSERT INTO hero_role (_id, id_hero, id_role, jenis_role) VALUES ('HR9999', 'H999', 'R01', 'Utama');
 
 -- Pembersihan bila ada baris uji yang lolos
-DELETE FROM draft_action WHERE _id IN ('A99999', 'A99998', 'A99997', 'A99996');
+DELETE FROM draft_action WHERE _id IN ('A99999', 'A99997', 'A99996');
 
 -- === F1a. Analisis tim: ringkasan dan per sisi (hanya match Selesai; win rate = menang / dicatat) ===
 WITH dasar AS (
