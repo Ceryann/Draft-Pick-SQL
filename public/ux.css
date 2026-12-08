@@ -1,0 +1,164 @@
+/* =====================================================================
+   ux.css - pelengkap style.css untuk perbaikan UX (dimuat setelah style.css)
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   Navbar: satu baris rapi, menu Admin dan akun berupa dropdown
+   Di bawah 1200px menu menjadi hamburger (daftar vertikal).
+   --------------------------------------------------------------------- */
+.navbar {
+  --bs-navbar-nav-link-padding-x: .75rem;
+  box-shadow: 0 10px 28px -20px rgba(12, 9, 45, .9);
+}
+.navbar .navbar-brand { margin-right: 1.5rem; white-space: nowrap; }
+
+.navbar-nav { gap: .15rem; }
+.navbar .nav-link {
+  white-space: nowrap; font-size: .94rem; border-radius: 10px;
+  transition: color .15s, background-color .15s;
+}
+.navbar .nav-link:hover { background: rgba(255, 255, 255, .07); }
+/* Tautan aktif: kapsul bernuansa oranye + garis pendek di bawah teks (menimpa garis lebar di style.css) */
+.navbar .nav-link.active,
+.navbar .nav-item.dropdown:has(.dropdown-item.active) > .nav-link { color: #fff; background: rgba(241, 102, 35, .16); }
+.navbar .nav-link.active::after { left: 50%; right: auto; width: 18px; bottom: .22rem; transform: translateX(-50%); }
+
+/* Dropdown (Admin dan akun) mengikuti tema panel */
+.navbar .dropdown-menu {
+  --bs-dropdown-bg: var(--ink-1);
+  --bs-dropdown-border-color: var(--line-strong);
+  --bs-dropdown-border-radius: 14px;
+  --bs-dropdown-padding-x: .35rem;
+  --bs-dropdown-padding-y: .35rem;
+  --bs-dropdown-link-color: var(--text);
+  --bs-dropdown-link-hover-color: #fff;
+  --bs-dropdown-link-hover-bg: rgba(255, 255, 255, .08);
+  --bs-dropdown-link-active-color: #fff;
+  --bs-dropdown-link-active-bg: rgba(241, 102, 35, .3);
+  --bs-dropdown-divider-bg: var(--line);
+  min-width: 11rem;
+  box-shadow: 8px 18px 40px -16px rgba(12, 9, 45, .9);
+}
+.navbar .dropdown-item { border-radius: 8px; font-size: .92rem; font-weight: 500; padding: .5rem .75rem; }
+#btn-keluar:hover, #btn-keluar:focus { background: rgba(255, 90, 122, .15); color: #ffb3c1; }
+
+/* Tombol akun: avatar berinisial + nama dan peran */
+.akun-menu { padding: 0; }
+.akun-tombol {
+  display: flex; align-items: center; gap: .6rem; width: 100%;
+  padding: .25rem .8rem .25rem .3rem; color: var(--text); cursor: pointer;
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 999px;
+  transition: background-color .15s, border-color .15s;
+}
+.akun-tombol:hover, .akun-tombol.show { background: rgba(255, 255, 255, .1); border-color: var(--line-strong); }
+.akun-tombol::after { margin-left: auto; opacity: .7; }
+.akun-avatar {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--aksen); color: #fff; font: 700 .9rem/1 var(--font-display);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 10px -4px rgba(241, 102, 35, .8);
+}
+.akun-teks { display: flex; flex-direction: column; min-width: 0; text-align: left; line-height: 1.2; }
+.an-nama { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 600; }
+.an-peran { font-size: .72rem; font-weight: 500; color: var(--peach); }
+
+/* Layar lebar: akun dipisah garis tipis dari deretan menu */
+@media (min-width: 1200px) {
+  .akun-menu { margin-left: .75rem; padding-left: 1rem; border-left: 1px solid var(--line); }
+  .akun-tombol { width: auto; }
+  .navbar .dropdown-menu { margin-top: .5rem; }
+}
+/* Laptop 1200-1399px: rapatkan sedikit agar semua menu tetap satu baris */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .navbar { --bs-navbar-nav-link-padding-x: .55rem; }
+  .navbar .nav-link { font-size: .9rem; }
+  .navbar .navbar-brand { margin-right: 1rem; }
+}
+/* Hamburger: daftar vertikal, akun di bagian bawah */
+@media (max-width: 1199.98px) {
+  .navbar-collapse { padding-top: .75rem; }
+  .navbar .nav-link { padding: .65rem .85rem; }
+  .navbar .nav-link.active::after { display: none; }
+  .navbar .nav-link.active,
+  .navbar .nav-item.dropdown:has(.dropdown-item.active) > .nav-link { box-shadow: inset 3px 0 0 var(--orange); }
+  .navbar-nav .dropdown-menu { background: rgba(255, 255, 255, .04); border: 0; margin: .15rem 0 .25rem .75rem; box-shadow: none; }
+  .akun-menu { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+  .akun-menu .dropdown-menu { position: static; margin-top: .4rem; }
+}
+
+/* Tombol Ubah di slot papan draft */
+.tombol-ubah { font-size: .7rem; line-height: 1.4; padding: .05rem .5rem; }
+
+/* Beranda Admin: tata letak hero dan panel statistik ringkas */
+.beranda-hero { margin-bottom: 1.75rem; }
+.judul-utama {
+  font-size: clamp(1.9rem, 1.25rem + 1.9vw, 2.55rem); line-height: 1.12; letter-spacing: -.02em;
+  max-width: 21ch; margin: 0 0 .9rem;
+}
+.beranda-lead { max-width: 56ch; color: var(--muted); font-size: 1.02rem; line-height: 1.65; margin: 0 0 1.5rem; }
+.beranda-aksi { display: flex; flex-wrap: wrap; gap: .6rem; }
+.stat-panel {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0;
+  background: var(--line-strong); border: 1px solid var(--line-strong);
+  border-radius: 14px; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 8px 20px -12px rgba(10, 8, 40, .75);
+}
+.stat-panel > div { background: #1c1859; padding: 1rem 1.2rem 1.1rem; }
+.stat-panel dt { font-size: .8rem; font-weight: 500; color: var(--muted); margin: 0 0 .3rem; }
+.stat-panel dd { margin: 0; font: 600 2rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; color: #fff; }
+@media (max-width: 575.98px) {
+  .stat-panel dd { font-size: 1.6rem; }
+  .beranda-aksi .btn { flex: 1 1 auto; }
+}
+
+/* Modal mengikuti tema panel */
+.modal-content {
+  background: var(--ink-1); border: 1px solid var(--line-strong); border-radius: 18px;
+  box-shadow: 8px 18px 50px -14px rgba(12, 9, 45, .9);
+}
+.modal-header, .modal-footer { border-color: var(--line); }
+
+/* Halaman Lengkapi pick: bar simpan menempel di bawah layar */
+.bar-simpan { position: sticky; bottom: .5rem; z-index: 1000; border-color: var(--line-strong); }
+
+/* Layar draft di tablet dan ponsel: banner giliran menempel di bawah navbar, tombol Konfirmasi menempel di bawah layar */
+@media (max-width: 991.98px) {
+  .banner-giliran { position: sticky; top: 56px; z-index: 1019; padding: .5rem .75rem !important; margin-bottom: .75rem !important; }
+  .banner-giliran .h4 { font-size: 1.15rem; }
+  .banner-giliran .timer { font-size: 2rem; }
+  .bar-konfirmasi {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030;
+    display: flex; align-items: center; gap: .75rem;
+    padding: .6rem .9rem calc(.6rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(21, 18, 63, .94);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line-strong);
+  }
+  .bar-konfirmasi .bar-hero { flex: 1; min-width: 0; }
+  body.draft-aktif main { padding-bottom: 6rem !important; }
+  body.draft-aktif #toasts { bottom: 4.5rem !important; }
+}
+
+/* Cetak: latar putih, tanpa navigasi dan tombol */
+@media print {
+  @page { margin: 12mm; }
+  :root, [data-bs-theme="dark"] {
+    --bs-body-bg: #fff; --bs-body-color: #111; --bs-secondary-color: #444; --bs-border-color: #999;
+    --text: #111; --muted: #444; --line: #bbb; --line-strong: #888;
+  }
+  html, body { background: #fff !important; color: #111 !important; }
+  .aurora, .navbar, #toasts, #pengumuman, .no-print, .btn, .nav-tabs, .bar-konfirmasi, .bar-simpan { display: none !important; }
+  .card, .papan, .table-responsive, .slot {
+    background: #fff !important; color: #111 !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none; border-color: #999 !important;
+  }
+  .table { --bs-table-color: #111; --bs-table-border-color: #bbb; }
+  .table thead th { color: #111; }
+  .text-secondary, .form-text, .small.text-secondary { color: #444 !important; }
+  .sisi-blue { color: #075985 !important; }
+  .sisi-red { color: #9f1239 !important; }
+  .stat-angka { background: none !important; -webkit-text-fill-color: #111; color: #111; }
+  .badge { color: #111 !important; background: #eee !important; border-color: #999 !important; }
+  .bg-body-secondary { background: #ddd !important; }
+  a { color: #111; text-decoration: none; }
+  .papan, .card, tr { break-inside: avoid; }
+}

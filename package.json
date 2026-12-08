@@ -1,0 +1,17 @@
+{
+  "name": "draft-pick-simulator-sql",
+  "version": "1.0.0",
+  "description": "Simulasi Draft Pick Mobile Legends - proyek Basis Data (MySQL)",
+  "main": "server/server.js",
+  "scripts": {
+    "seed": "node scripts/seed.js",
+    "start": "node server/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0"
+  },
+  "license": "MIT"
+}
